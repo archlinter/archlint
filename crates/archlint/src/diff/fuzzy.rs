@@ -558,7 +558,7 @@ mod tests {
     fn test_empty_lists() {
         let matcher = FuzzyMatcher::new(10);
         let pairs = matcher.match_orphans(&[], &[]);
-        assert!(pairs.is_empty());
+        assert_eq!(pairs.len(), 0);
     }
 
     #[test]
@@ -569,8 +569,9 @@ mod tests {
         let matcher = FuzzyMatcher::new(10);
         let pairs = matcher.match_orphans(&[&multi_file], &[&multi_file]);
 
-        assert!(
-            pairs.is_empty(),
+        assert_eq!(
+            pairs.len(),
+            0,
             "Multi-file smells should be excluded from fuzzy matching"
         );
     }

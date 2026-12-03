@@ -10,7 +10,7 @@ fn test_barrel_too_many_exports() {
     let detector = BarrelFileAbuseDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect barrel file abuse");
+    assert_ne!(smells.len(), 0, "Expected to detect barrel file abuse");
     assert_eq!(smells.len(), 1);
 
     let smell = &smells[0];
@@ -27,5 +27,5 @@ fn test_small_barrel_ok() {
     let detector = BarrelFileAbuseDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected no abuse for small barrel file");
+    assert_eq!(smells.len(), 0, "Expected no abuse for small barrel file");
 }

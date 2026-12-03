@@ -15,8 +15,8 @@ fn test_scan_basic() {
     let result = scan(&test_data, options).expect("Scan failed");
 
     assert!(result.summary.files_analyzed > 0);
-    assert!(!result.smells.is_empty());
-    assert!(!result.files.is_empty());
+    assert_ne!(result.smells.len(), 0);
+    assert_ne!(result.files.len(), 0);
 
     // Check that we found cycles
     assert!(result.summary.cyclic_dependencies > 0);
@@ -90,7 +90,7 @@ fn test_file_info_details() {
         .expect("a.ts not found");
 
     assert!(file_a.metrics.lines > 0);
-    assert!(!file_a.imports.is_empty());
+    assert_ne!(file_a.imports.len(), 0);
 
     // Check import
     let import = &file_a.imports[0];
@@ -101,7 +101,7 @@ fn test_file_info_details() {
 fn test_load_config() {
     // Default config
     let config = archlint::load_config::<PathBuf>(None).expect("Failed to load default config");
-    assert!(!config.ignore.is_empty());
+    assert_ne!(config.ignore.len(), 0);
 
     // Load from test data
     let config_path = get_test_data("config/.archlint.yaml");
@@ -114,7 +114,7 @@ fn test_load_config() {
 #[test]
 fn test_get_detectors() {
     let detectors = archlint::get_detectors();
-    assert!(!detectors.is_empty());
+    assert_ne!(detectors.len(), 0);
 
     let cycle_detector = detectors
         .iter()

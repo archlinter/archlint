@@ -10,7 +10,7 @@ fn test_high_lcom_detected() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect low cohesion");
+    assert_ne!(smells.len(), 0, "Expected to detect low cohesion");
     assert!(smells
         .iter()
         .any(|s| s.files.iter().any(|f| f.ends_with("class.ts"))));
@@ -22,7 +22,7 @@ fn test_cohesive_class_ok() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected cohesive class to be ok");
+    assert_eq!(smells.len(), 0, "Expected cohesive class to be ok");
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn test_small_class_ignored() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected small class to be ignored");
+    assert_eq!(smells.len(), 0, "Expected small class to be ignored");
 }
 
 #[test]
@@ -48,8 +48,9 @@ fn test_typescript_parameter_properties_recognized() {
     // Methods using usersRepository should be connected, so LCOM should be low
     // generateNonce doesn't use fields, so it's separate
     // Expected: LCOM = 2 (main group + generateNonce)
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected TypeScript parameter properties to create cohesive class"
     );
 }
@@ -62,8 +63,9 @@ fn test_nestjs_di_pattern_supported() {
     let smells = detector.detect(&ctx);
 
     // All methods use configService or orderRepository, so they should be connected
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected NestJS DI pattern to create cohesive class"
     );
 }
@@ -77,8 +79,9 @@ fn test_constructors_and_accessors_excluded() {
 
     // getData, setData, processData all use repository, so they should be connected
     // get/set accessors are excluded, so LCOM should be 1
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected accessors to be excluded from LCOM"
     );
 }
@@ -96,8 +99,9 @@ fn test_min_methods_uses_filtered_count() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected class with 2 filtered methods to be ignored when min_methods=3"
     );
 }
@@ -114,8 +118,9 @@ fn test_min_methods_passes_with_filtered_count() {
     let smells = detector.detect(&ctx);
 
     // Both methods use repo, so LCOM = 1, which is <= max_lcom: 1
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected class with 2 filtered methods to pass when min_methods=2"
     );
 }
@@ -129,8 +134,9 @@ fn test_mixed_explicit_and_constructor_fields() {
 
     // All methods use at least one field, and most use constructorField1 or constructorField2
     // They should be connected through shared fields
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected mixed fields to create cohesive class"
     );
 }
@@ -142,8 +148,9 @@ fn test_only_constructor_ignored() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected class with only constructor to be ignored"
     );
 }
@@ -155,8 +162,9 @@ fn test_only_accessors_ignored() {
     let detector = LcomDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected class with only accessors to be ignored"
     );
 }
@@ -172,8 +180,9 @@ fn test_method_calls_create_connections() {
     // method4 uses field, but doesn't share fields with others and doesn't call/gets called
     // Expected: LCOM = 2 (chain method1-3 + isolated method4)
     // With max_lcom: 1, this should be detected
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected low cohesion due to method4 being isolated from method chain"
     );
 }
@@ -187,8 +196,9 @@ fn test_no_fields_high_lcom() {
 
     // All 4 methods have no fields and don't call each other
     // Expected: LCOM = 4 (each method is isolated)
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected high LCOM for class with no fields"
     );
 }

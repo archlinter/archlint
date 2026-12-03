@@ -104,8 +104,9 @@ fn test_vendor_coupling_per_file_rule_integration() {
     let smells = detector.detect(&ctx);
 
     // Should detect axios because per-file rule enabled it
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Should detect vendor coupling via per-file rules"
     );
     assert!(smells.iter().any(|s| {

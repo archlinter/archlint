@@ -79,7 +79,7 @@ fn test_glob_with_non_existent_base() {
         .into_owned();
     let expansion = expand_glob(&pattern, &["ts"]).unwrap();
 
-    assert!(expansion.files.is_empty());
+    assert_eq!(expansion.files.len(), 0);
     // Base path should still be extracted as much as possible
     assert!(expansion
         .base_path

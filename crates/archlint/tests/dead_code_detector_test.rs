@@ -30,7 +30,7 @@ fn test_dead_code_detected() {
     );
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect dead code");
+    assert_ne!(smells.len(), 0, "Expected to detect dead code");
     assert!(smells
         .iter()
         .any(|s| s.files.iter().any(|f| f.ends_with("dead.ts"))));
@@ -88,8 +88,9 @@ fn test_dead_code_with_exclude() {
     );
 
     // No dead code should be detected since dead.ts is excluded
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no dead code when the only dead file is excluded"
     );
 }

@@ -177,8 +177,9 @@ fn test_shifted_smell_not_regression() {
         !result.has_regressions,
         "Shifted smell should not be a regression"
     );
-    assert!(
-        result.improvements.is_empty(),
+    assert_eq!(
+        result.improvements.len(),
+        0,
         "Shifted smell should not be an improvement"
     );
 }

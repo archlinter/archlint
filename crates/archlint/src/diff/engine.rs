@@ -441,7 +441,7 @@ mod tests {
         let result = DiffEngine::default().diff(&baseline, &current);
 
         assert!(!result.has_regressions);
-        assert!(result.regressions.is_empty());
-        assert!(result.improvements.is_empty());
+        assert_eq!(result.regressions.len(), 0);
+        assert_eq!(result.improvements.len(), 0);
     }
 }

@@ -514,11 +514,7 @@ fn prompt_framework_selection(detected: Vec<Framework>) -> Result<Vec<String>> {
         let mut options: Vec<(&str, String)> = Vec::new();
         for name in PresetLoader::get_all_builtin_names() {
             if let Some(yaml) = PresetLoader::get_builtin_yaml(name) {
-                let label = if let Some(desc) = yaml.description {
-                    desc
-                } else {
-                    yaml.name.clone()
-                };
+                let label = yaml.description.unwrap_or(yaml.name);
                 options.push((name, label));
             }
         }

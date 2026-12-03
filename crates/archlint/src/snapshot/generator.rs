@@ -226,8 +226,8 @@ mod tests {
         let snapshot = gen.generate(&scan);
 
         assert_eq!(snapshot.schema_version, SCHEMA_VERSION);
-        assert!(!snapshot.archlint_version.is_empty());
-        assert!(!snapshot.generated_at.is_empty());
+        assert_ne!(snapshot.archlint_version, "");
+        assert_ne!(snapshot.generated_at, "");
         assert!(snapshot.commit.is_none());
     }
 

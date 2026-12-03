@@ -10,7 +10,7 @@ fn test_package_cycle_detected() {
     let detector = PackageCycleDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect package cycle");
+    assert_ne!(smells.len(), 0, "Expected to detect package cycle");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::PackageCycle { packages } = &s.smell_type {
             packages.contains(&"auth".to_string()) && packages.contains(&"users".to_string())
@@ -28,8 +28,9 @@ fn test_file_cycle_not_package_cycle() {
 
     // If depth is 1 (default), they are in the same package "pkg"
     // So it's a file cycle, but NOT a package cycle between different packages.
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no package cycle between different packages"
     );
 }

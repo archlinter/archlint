@@ -170,14 +170,9 @@ impl AbstractnessViolationDetector {
             .iter()
             .map(|m| m.name.to_lowercase().to_string())
             .collect();
-        if method_names.len() <= 2
+        !(method_names.len() <= 2
             && (method_names.contains(&"up".to_string())
-                || method_names.contains(&"down".to_string()))
-        {
-            return false;
-        }
-
-        true
+                || method_names.contains(&"down".to_string())))
     }
 }
 

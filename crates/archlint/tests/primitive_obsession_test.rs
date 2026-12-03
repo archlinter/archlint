@@ -10,7 +10,7 @@ fn test_high_primitives_detected() {
     let detector = PrimitiveObsessionDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect primitive obsession");
+    assert_ne!(smells.len(), 0, "Expected to detect primitive obsession");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::PrimitiveObsession { primitives, .. } = &s.smell_type
         {
@@ -27,5 +27,5 @@ fn test_ok_primitives_ok() {
     let detector = PrimitiveObsessionDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected object parameter to be ok");
+    assert_eq!(smells.len(), 0, "Expected object parameter to be ok");
 }

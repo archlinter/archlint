@@ -10,7 +10,7 @@ fn test_unused_type_detected() {
     let detector = OrphanTypesDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect unused type");
+    assert_ne!(smells.len(), 0, "Expected to detect unused type");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::OrphanType { name } = &s.smell_type {
             name == "UnusedType"
@@ -26,8 +26,9 @@ fn test_used_interface_ok() {
     let detector = OrphanTypesDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no orphan types for used interface"
     );
 }

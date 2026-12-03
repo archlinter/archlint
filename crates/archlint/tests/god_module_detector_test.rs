@@ -23,6 +23,6 @@ fn test_god_module_detected() {
     let detector = GodModuleDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect God Module");
+    assert_ne!(smells.len(), 0, "Expected to detect God Module");
     assert!(smells[0].files.iter().any(|f| f.ends_with("god.ts")));
 }

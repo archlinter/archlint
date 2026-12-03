@@ -10,7 +10,7 @@ fn test_simple_cycle_detected() {
     let detector = CycleDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect at least one cycle");
+    assert_ne!(smells.len(), 0, "Expected to detect at least one cycle");
 
     let has_cycle = smells.iter().any(|s| {
         s.files.iter().any(|f| f.ends_with("a.ts")) && s.files.iter().any(|f| f.ends_with("b.ts"))
@@ -25,5 +25,5 @@ fn test_no_cycle_detected() {
     let detector = CycleDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected no cycles to be detected");
+    assert_eq!(smells.len(), 0, "Expected no cycles to be detected");
 }

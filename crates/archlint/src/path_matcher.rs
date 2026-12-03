@@ -180,7 +180,7 @@ mod tests {
     #[test]
     fn an_empty_matcher_never_matches() {
         let m = matcher(&[]);
-        assert!(m.is_empty());
+        assert_eq!(m.patterns.len(), 0);
         assert!(!m.matches(Path::new("/proj/src/a.ts")));
     }
 

@@ -44,10 +44,11 @@ impl FrameworkDetector {
     fn detect_by_files(root: &Path, frameworks: &mut HashSet<Framework>) {
         for name in PresetLoader::get_all_builtin_names() {
             if let Some(preset) = PresetLoader::get_builtin_yaml(name) {
-                if let Some(files_rules) = preset.detect.files {
-                    if Self::matches_rules(&files_rules, |p| root.join(p).exists()) {
-                        frameworks.insert(Framework(preset.name.clone()));
-                    }
+                let matched = preset.detect.files.as_ref().is_some_and(|files_rules| {
+                    Self::matches_rules(files_rules, |p| root.join(p).exists())
+                });
+                if matched {
+                    frameworks.insert(Framework(preset.name));
                 }
             }
         }
@@ -58,12 +59,11 @@ impl FrameworkDetector {
 
         for name in PresetLoader::get_all_builtin_names() {
             if let Some(preset) = PresetLoader::get_builtin_yaml(name) {
-                if let Some(pkg_rules) = preset.detect.packages {
-                    if Self::matches_rules(&pkg_rules, |p| {
-                        Self::has_package(json, p, &dependencies)
-                    }) {
-                        frameworks.insert(Framework(preset.name.clone()));
-                    }
+                let matched = preset.detect.packages.as_ref().is_some_and(|pkg_rules| {
+                    Self::matches_rules(pkg_rules, |p| Self::has_package(json, p, &dependencies))
+                });
+                if matched {
+                    frameworks.insert(Framework(preset.name));
                 }
             }
         }
@@ -178,6 +178,6 @@ mod tests {
         });
         let mut frameworks = HashSet::new();
         FrameworkDetector::detect_from_json(&json, &mut frameworks);
-        assert!(frameworks.is_empty());
+        assert_eq!(frameworks, HashSet::new());
     }
 }

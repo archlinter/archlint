@@ -10,7 +10,7 @@ fn test_high_cbo_detected() {
     let detector = HighCouplingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect high coupling");
+    assert_ne!(smells.len(), 0, "Expected to detect high coupling");
     assert!(smells
         .iter()
         .any(|s| s.files.iter().any(|f| f.ends_with("target.ts"))));
@@ -22,8 +22,9 @@ fn test_normal_coupling_ok() {
     let detector = HighCouplingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no coupling smells for isolated modules"
     );
 }
