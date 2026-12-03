@@ -44,10 +44,12 @@
   "scripts": {
     "build": "napi build --release --platform --cargo-cwd ../../crates/archlint-napi .",
     "build:debug": "napi build --platform --cargo-cwd ../../crates/archlint-napi .",
-    "test": "vitest run",
+    "test": "vitest run --config ../../vitest.config.ts --dir .",
     "prepublishOnly": "napi prepublish -t npm"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^2.18.0"
+    "@napi-rs/cli": "^2.18.0",
+    "vite": "^6.4.0 || ^7.0.0 || ^8.0.0",
+    "vitest": "^5.1.2"
   }
 }

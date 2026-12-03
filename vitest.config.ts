@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Vitest 5 does not walk parent directories for this file. Package scripts
+  // pass it explicitly and scope discovery with --dir.
   test: {
     globals: true,
     environment: 'node',

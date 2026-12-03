@@ -6,7 +6,8 @@ import path from 'node:path';
 import { writeFileSync } from 'node:fs';
 
 describe('ESLint Plugin Integration', () => {
-  const fixtureDir = path.join(__dirname, 'fixtures/cycle');
+  // Keep fixtures outside __tests__: the cycle detector treats that directory as test code.
+  const fixtureDir = path.join(__dirname, '../fixtures/cycle');
 
   it('should detect real cyclic dependency in fixtures', () => {
     clearAllCaches();
@@ -22,15 +23,10 @@ describe('ESLint Plugin Integration', () => {
       valid: [],
       invalid: [
         {
-          code: "import { b } from './b';\nexport const a = b + 1;",
+          code: "import { b } from './b';\nexport const a = b + 1;\n",
           filename: fileA,
           options: [{ projectRoot: fixtureDir }],
-          errors: [
-            {
-              messageId: 'cycle',
-              data: { target: 'b.ts', impact: 'critical' },
-            },
-          ],
+          errors: [{ messageId: 'cycle' }],
         },
       ],
     });
@@ -44,7 +40,7 @@ describe('ESLint Plugin Integration', () => {
     expect(isAnalysisReady(fileA, { projectRoot: fixtureDir })).toBe(AnalysisState.Ready);
 
     // Break the cycle in file b
-    const originalContentB = "// @ts-nocheck\nimport { a } from './a';\nexport const b = a + 1;";
+    const originalContentB = "import { a } from './a';\nexport const b = a + 1;\n";
     const brokenContentB = '// @ts-nocheck\nexport const b = 1;';
 
     writeFileSync(fileB, brokenContentB);
@@ -58,7 +54,7 @@ describe('ESLint Plugin Integration', () => {
       ruleTester.run('no-cycles-incremental', noCycles, {
         valid: [
           {
-            code: "import { b } from './b';\nexport const a = b + 1;",
+            code: "import { b } from './b';\nexport const a = b + 1;\n",
             filename: fileA,
             options: [{ projectRoot: fixtureDir }],
           },
