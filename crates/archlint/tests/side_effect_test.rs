@@ -10,7 +10,7 @@ fn test_side_effect_import_detected() {
     let detector = SideEffectImportDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect side-effect import");
+    assert_ne!(smells.len(), 0, "Expected to detect side-effect import");
     assert_eq!(smells.len(), 1);
 
     let smell = &smells[0];
@@ -29,7 +29,7 @@ fn test_css_import_ok() {
     let detector = SideEffectImportDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected CSS import to be ignored");
+    assert_eq!(smells.len(), 0, "Expected CSS import to be ignored");
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn test_normal_import_ok() {
     let detector = SideEffectImportDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected normal named import to be ok");
+    assert_eq!(smells.len(), 0, "Expected normal named import to be ok");
 }
 
 /// Test for issue #23: dynamic `import()` should NOT be flagged as side-effect import
@@ -49,8 +49,9 @@ fn test_dynamic_import_ok() {
     let detector = SideEffectImportDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Dynamic import() should not be flagged as side-effect. Found: {:?}",
         smells.iter().map(|s| &s.locations).collect::<Vec<_>>()
     );

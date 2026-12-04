@@ -330,7 +330,14 @@ impl CycleDetector {
     }
 
     fn is_test_file(path: &Path) -> bool {
-        let s = path.to_string_lossy().to_lowercase();
+        // Windows paths use `\` as the separator; POSIX paths may contain a
+        // literal backslash inside a file name, so only normalize on Windows.
+        let s = if cfg!(windows) {
+            path.to_string_lossy().replace('\\', "/")
+        } else {
+            path.to_string_lossy().into_owned()
+        };
+        let s = s.to_lowercase();
         s.contains("/test/")
             || s.contains("/tests/")
             || s.contains("/__tests__/")

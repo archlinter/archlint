@@ -13,6 +13,7 @@ export default [
       'docs/',
       'crates/archlint/test_data/',
       '**/__tests__/fixtures/**',
+      'packages/eslint-plugin/src/fixtures/**',
       '**/*.config.ts',
       '**/vitest.config.ts',
       '**/tsup.config.ts',

@@ -18,9 +18,10 @@ impl TsConfig {
     /// Internal implementation of `load` with cycle detection.
     /// Recursively follows `extends` fields and merges the configurations.
     fn load_internal(path: &Path, visited: &mut HashSet<PathBuf>) -> Result<Self> {
-        let canonical_path = path
-            .canonicalize()
-            .map_err(|e| anyhow::anyhow!("Failed to canonicalize tsconfig path {path:?}: {e}"))?;
+        let canonical_path =
+            crate::fs::strip_verbatim_prefix(path.canonicalize().map_err(|e| {
+                anyhow::anyhow!("Failed to canonicalize tsconfig path {path:?}: {e}")
+            })?);
         if !visited.insert(canonical_path) {
             return Err(anyhow::anyhow!("Circular extends detected: {path:?}").into());
         }

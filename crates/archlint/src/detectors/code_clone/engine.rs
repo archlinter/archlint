@@ -365,6 +365,6 @@ pub fn detect_clusters(
 }
 
 /// Checks if the token at `start` is the beginning of a line.
-fn starts_at_line_boundary(tokens: &[NormalizedToken], start: usize) -> bool {
+const fn starts_at_line_boundary(tokens: &[NormalizedToken], start: usize) -> bool {
     start == 0 || tokens[start - 1].line != tokens[start].line
 }

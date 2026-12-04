@@ -62,7 +62,7 @@ pub fn analyze_fixture_with_config(name: &str, config: Config) -> AnalysisContex
             },
         );
         if !parsed.ignored_lines.is_empty() {
-            ignored_lines.insert(file.clone(), parsed.ignored_lines.clone());
+            ignored_lines.insert(file.clone(), parsed.ignored_lines);
         }
 
         add_graph_edges(&symbols, file, &mut graph);

@@ -30,7 +30,7 @@ fn test_domain_imports_infra_violation() {
     let detector = LayerViolationDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect layer violation");
+    assert_ne!(smells.len(), 0, "Expected to detect layer violation");
     assert!(smells.iter().any(|s| {
         s.files.iter().any(|f| f.ends_with("user.ts"))
             && s.locations
@@ -46,8 +46,9 @@ fn test_valid_layers_ok() {
     let detector = LayerViolationDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no layer violations in valid fixture"
     );
 }
@@ -58,8 +59,9 @@ fn test_no_layers_config() {
     let detector = LayerViolationDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no violations when no layers are configured"
     );
 }

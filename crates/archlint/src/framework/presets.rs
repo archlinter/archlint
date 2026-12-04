@@ -27,7 +27,7 @@ mod tests {
     #[test]
     fn test_get_presets_empty() {
         let presets = get_presets(&[]);
-        assert!(presets.is_empty());
+        assert_eq!(presets.len(), 0);
     }
 
     #[test]

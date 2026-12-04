@@ -52,7 +52,7 @@ pub async fn run_diff_async(options: JsDiffOptions) -> Result<JsDiffResult> {
 
 #[napi]
 pub async fn scan(path: String, options: Option<JsScanOptions>) -> Result<JsScanResult> {
-    let opts: archlint::ScanOptions = options.map(Into::into).unwrap_or_default();
+    let opts: archlint::ScanOptions = options.map_or_default(Into::into);
 
     // Run in blocking task to not block JS event loop
     let result = tokio::task::spawn_blocking(move || archlint::scan(path, opts))
@@ -65,7 +65,7 @@ pub async fn scan(path: String, options: Option<JsScanOptions>) -> Result<JsScan
 
 #[napi]
 pub fn scan_sync(path: String, options: Option<JsScanOptions>) -> Result<JsScanResult> {
-    let opts: archlint::ScanOptions = options.map(Into::into).unwrap_or_default();
+    let opts: archlint::ScanOptions = options.map_or_default(Into::into);
     let result = archlint::scan(path, opts).map_err(|e| Error::from_reason(e.to_string()))?;
     Ok(result.into())
 }
@@ -99,7 +99,7 @@ pub struct ArchlintAnalyzer {
 impl ArchlintAnalyzer {
     #[napi(constructor)]
     pub fn new(path: String, options: Option<JsScanOptions>) -> Result<Self> {
-        let opts = options.map(Into::into).unwrap_or_default();
+        let opts = options.map_or_default(Into::into);
         let analyzer =
             archlint::Analyzer::new(path, opts).map_err(|e| Error::from_reason(e.to_string()))?;
         Ok(Self {

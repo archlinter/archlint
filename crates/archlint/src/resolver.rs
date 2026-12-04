@@ -133,6 +133,6 @@ impl PathResolver {
     }
 
     fn canonicalize_path(&self, path: PathBuf) -> PathBuf {
-        path.canonicalize().unwrap_or(path)
+        crate::fs::canonicalize(&path)
     }
 }

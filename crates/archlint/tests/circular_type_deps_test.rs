@@ -10,8 +10,9 @@ fn test_type_cycle_detected() {
     let detector = CircularTypeDepsDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect circular type dependency"
     );
     assert!(smells.iter().any(|s| {
@@ -27,8 +28,9 @@ fn test_mixed_cycle_not_type_only() {
 
     // In mixed, a.ts uses normal import, b.ts uses import type.
     // CircularTypeDepsDetector only looks for cycles where ALL edges are type-only.
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no type-only cycle for mixed imports"
     );
 }

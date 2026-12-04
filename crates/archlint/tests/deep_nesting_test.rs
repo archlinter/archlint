@@ -10,7 +10,7 @@ fn test_deep_nesting_detected() {
     let detector = DeepNestingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect deep nesting");
+    assert_ne!(smells.len(), 0, "Expected to detect deep nesting");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::DeepNesting { depth, .. } = &s.smell_type {
             *depth >= 4
@@ -26,5 +26,5 @@ fn test_normal_nesting_ok() {
     let detector = DeepNestingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected normal nesting to be ok");
+    assert_eq!(smells.len(), 0, "Expected normal nesting to be ok");
 }

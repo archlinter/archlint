@@ -47,10 +47,7 @@ pub struct AnalysisEngine {
 
 impl AnalysisEngine {
     pub fn new(args: ScanArgs, config: Config) -> Result<Self> {
-        let target_path = args
-            .path
-            .canonicalize()
-            .unwrap_or_else(|_| args.path.clone());
+        let target_path = crate::fs::canonicalize(&args.path);
         let project_root = detect_project_root(&target_path);
 
         let mut config = config;
@@ -65,10 +62,7 @@ impl AnalysisEngine {
     }
 
     pub fn new_with_args(args: ScanArgs) -> Result<Self> {
-        let target_path = args
-            .path
-            .canonicalize()
-            .unwrap_or_else(|_| args.path.clone());
+        let target_path = crate::fs::canonicalize(&args.path);
         let project_root = detect_project_root(&target_path);
         let config = Config::load_or_default(args.config.as_deref(), Some(&project_root))?;
         Self::new(args, config)

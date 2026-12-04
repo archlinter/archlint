@@ -128,14 +128,13 @@ impl<'a> DetectorRunner<'a> {
             .args
             .exclude_detectors
             .as_ref()
-            .map(|s| {
+            .map_or_else(HashSet::new, |s| {
                 s.split(',')
                     .map(str::trim)
                     .filter(|id| !id.is_empty())
                     .map(std::string::ToString::to_string)
                     .collect::<HashSet<_>>()
-            })
-            .unwrap_or_default();
+            });
 
         detectors
             .into_iter()

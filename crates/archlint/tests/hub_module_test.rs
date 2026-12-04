@@ -10,7 +10,7 @@ fn test_hub_detected() {
     let detector = HubModuleDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect hub module");
+    assert_ne!(smells.len(), 0, "Expected to detect hub module");
     assert!(smells
         .iter()
         .any(|s| s.files.iter().any(|f| f.ends_with("hub.ts"))));
@@ -24,8 +24,9 @@ fn test_god_module_not_hub() {
 
     // god.ts has high complexity, so it shouldn't be detected by HubModuleDetector
     // (though it would be detected by GodModuleDetector)
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "God module should not be detected as a hub due to high complexity"
     );
 }

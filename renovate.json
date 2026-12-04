@@ -16,7 +16,7 @@
       "groupSlug": "linting"
     },
     {
-      "matchPackageNames": ["vitest"],
+      "matchPackageNames": ["vitest", "vite"],
       "matchPackagePatterns": ["^@vitest/"],
       "groupName": "testing dependencies",
       "groupSlug": "testing"

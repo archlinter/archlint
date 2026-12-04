@@ -553,13 +553,8 @@ impl DeadSymbolsDetector {
             current_class_id = parent_id.clone();
         }
 
-        if method.accessibility != Some(MethodAccessibility::Private)
+        method.accessibility != Some(MethodAccessibility::Private)
             && Self::is_method_used_in_importers(method, file_path, class, ctx)
-        {
-            return true;
-        }
-
-        false
     }
 
     fn is_method_used_in_importers(

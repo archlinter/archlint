@@ -16,7 +16,7 @@ fn test_zone_of_pain_detected() {
     let smells = detector.detect(&ctx);
 
     // database.service.ts: 12 concrete clients -> A=0.0, I=0.0 -> D=1.0
-    assert!(!smells.is_empty(), "Expected to detect Zone of Pain");
+    assert_ne!(smells.len(), 0, "Expected to detect Zone of Pain");
     assert!(smells.iter().any(|s| s
         .files
         .iter()
@@ -34,8 +34,9 @@ fn test_smart_abstractness_ok() {
     let smells = detector.detect(&ctx);
 
     // service.ts: 10 clients importing IService -> A=1.0, I=0.0 -> D=0.0
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected smart abstractness to be ok when using interfaces"
     );
 }
@@ -51,8 +52,9 @@ fn test_smart_abstractness_pain() {
     let smells = detector.detect(&ctx);
 
     // service.ts: 10 clients importing Service class -> A=0.0, I=0.0 -> D=1.0
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect Zone of Pain when using concrete classes"
     );
 }
@@ -68,8 +70,9 @@ fn test_passive_roles_ignored() {
     let smells = detector.detect(&ctx);
 
     // error.ts and dto.ts should be ignored
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected passive roles (Errors, DTOs) to be ignored"
     );
 }
@@ -92,8 +95,9 @@ fn test_zone_of_uselessness_detected_with_low_fan_in() {
     let smells = detector.detect(&ctx);
 
     // We expect one smell for useless.service.ts
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Should detect uselessness even with low fan-in"
     );
     let useless_smell = smells
@@ -128,7 +132,7 @@ fn test_external_interface_concrete_dependency() {
             println!("Node: {:?}", ctx.graph.get_file_path(node));
         }
     }
-    assert!(!smells.is_empty(), "Expected to detect Zone of Pain when class is imported directly, even with external interfaces");
+    assert_ne!(smells.len(), 0, "Expected to detect Zone of Pain when class is imported directly, even with external interfaces");
     assert!(smells.iter().any(|s| s
         .files
         .iter()
@@ -147,8 +151,9 @@ fn test_external_interface_abstract_dependency_ok() {
 
     // user.service.ts: 10 clients import ONLY UserServiceOptions (interface)
     // Abstractness should be 1.0, so it should be OK
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected to be OK when only interfaces/types are imported from the service file"
     );
 }
@@ -165,8 +170,9 @@ fn test_abstract_classes_ignored() {
 
     // abstract.service.ts: 10 concrete clients, but it's an abstract class
     // It should be ignored and no smells should be found.
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected abstract classes to be ignored by the detector"
     );
 }

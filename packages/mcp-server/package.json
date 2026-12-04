@@ -34,8 +34,9 @@
   },
   "devDependencies": {
     "typescript": "^5.4.0",
-    "vitest": "^1.4.0",
-    "@types/node": "^20.0.0"
+    "vite": "^6.4.0 || ^7.0.0 || ^8.0.0",
+    "vitest": "^5.1.2",
+    "@types/node": "^22.0.0"
   },
   "engines": {
     "node": ">=18"

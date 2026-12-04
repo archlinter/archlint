@@ -11,7 +11,7 @@ fn test_scattered_config_detected() {
     let detector = ScatteredConfigDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect scattered config");
+    assert_ne!(smells.len(), 0, "Expected to detect scattered config");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::ScatteredConfiguration {
             env_var,
@@ -35,8 +35,9 @@ fn test_centralized_config_ok() {
     let detector = ScatteredConfigDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no scattered config smells for centralized config"
     );
 }

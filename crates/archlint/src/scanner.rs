@@ -61,7 +61,7 @@ impl FileScanner {
                 .any(|e| e == ext.to_string_lossy().as_ref())
             {
                 match self.scan_root.canonicalize() {
-                    Ok(canonical) => return vec![canonical],
+                    Ok(canonical) => return vec![crate::fs::strip_verbatim_prefix(canonical)],
                     Err(e) => debug!(
                         "Failed to canonicalize scan root {:?}: {}",
                         self.scan_root, e
@@ -111,7 +111,7 @@ impl FileScanner {
             .any(|e| e == ext.to_string_lossy().as_ref())
         {
             return match path.canonicalize() {
-                Ok(canonical) => Some(canonical),
+                Ok(canonical) => Some(crate::fs::strip_verbatim_prefix(canonical)),
                 Err(e) => {
                     debug!("Failed to canonicalize path {path:?}: {e}");
                     None

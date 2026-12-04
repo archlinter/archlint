@@ -87,14 +87,8 @@ pub fn generate_snapshot_from_git_ref(
         .ok_or_else(|| crate::AnalysisError::GitCommand("Repository has no workdir".to_string()))?;
 
     // Calculate relative path from repo root to project_path to maintain scope
-    let relative_path = project_path
-        .canonicalize()
-        .unwrap_or_else(|_| project_path.to_path_buf())
-        .strip_prefix(
-            repo_root
-                .canonicalize()
-                .unwrap_or_else(|_| repo_root.to_path_buf()),
-        )
+    let relative_path = crate::fs::canonicalize(project_path)
+        .strip_prefix(crate::fs::canonicalize(repo_root))
         .map_err(|_| {
             crate::AnalysisError::GitCommand(format!(
                 "Project path {project_path:?} is not inside repository root {repo_root:?}"

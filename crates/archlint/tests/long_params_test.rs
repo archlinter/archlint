@@ -10,7 +10,7 @@ fn test_many_params_detected() {
     let detector = LongParameterListDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect long parameter list");
+    assert_ne!(smells.len(), 0, "Expected to detect long parameter list");
     assert!(smells.iter().any(|s| {
         if let archlint::detectors::SmellType::LongParameterList { count, .. } = &s.smell_type {
             *count == 7
@@ -26,7 +26,7 @@ fn test_few_params_ok() {
     let detector = LongParameterListDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected few parameters to be ok");
+    assert_eq!(smells.len(), 0, "Expected few parameters to be ok");
 }
 
 #[test]
@@ -35,8 +35,9 @@ fn test_constructor_ignored_by_default() {
     let detector = LongParameterListDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected constructor to be ignored by default"
     );
 }
@@ -51,8 +52,9 @@ fn test_constructor_detected_when_not_ignored() {
     let detector = LongParameterListDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect long constructor when not ignored"
     );
 }

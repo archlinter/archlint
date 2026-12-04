@@ -10,7 +10,7 @@ pub fn detect_project_root(target: &Path) -> PathBuf {
         target
     };
 
-    let start = start.canonicalize().unwrap_or_else(|_| start.to_path_buf());
+    let start = crate::fs::canonicalize(start);
     let mut current = Some(start.as_path());
 
     while let Some(dir) = current {
@@ -51,10 +51,10 @@ mod tests {
         let file = root.join("src/subdir/file.ts");
         fs::write(&file, "").unwrap();
 
-        assert_eq!(detect_project_root(&file), root.canonicalize().unwrap());
+        assert_eq!(detect_project_root(&file), crate::fs::canonicalize(root));
         assert_eq!(
             detect_project_root(&root.join("src/subdir")),
-            root.canonicalize().unwrap()
+            crate::fs::canonicalize(root)
         );
     }
 
@@ -67,16 +67,19 @@ mod tests {
         let file = root.join("src/main.ts");
         fs::write(&file, "").unwrap();
 
-        assert_eq!(detect_project_root(&file), root.canonicalize().unwrap());
+        assert_eq!(detect_project_root(&file), crate::fs::canonicalize(root));
     }
 
     #[test]
     fn test_detect_root_no_marker() {
         let dir = tempdir().unwrap();
-        let root = dir.path().canonicalize().unwrap();
+        let root = crate::fs::canonicalize(dir.path());
         fs::create_dir_all(root.join("some/path")).unwrap();
         let target = root.join("some/path");
 
-        assert_eq!(detect_project_root(&target), target.canonicalize().unwrap());
+        assert_eq!(
+            detect_project_root(&target),
+            crate::fs::canonicalize(&target)
+        );
     }
 }

@@ -9,7 +9,7 @@ pub struct GlobExpansion {
 pub fn expand_glob(pattern: &str, extensions: &[&str]) -> Result<GlobExpansion> {
     // Find the base path (part before the first wildcard)
     let base_path = extract_base_path(pattern);
-    let base_path = base_path.canonicalize().unwrap_or(base_path);
+    let base_path = crate::fs::canonicalize(&base_path);
 
     let paths = glob::glob(pattern).map_err(|e| {
         crate::error::AnalysisError::PathResolution(format!("Invalid glob pattern: {e}"))
@@ -22,7 +22,7 @@ pub fn expand_glob(pattern: &str, extensions: &[&str]) -> Result<GlobExpansion> 
             p.extension()
                 .is_some_and(|ext| extensions.iter().any(|e| *e == ext.to_string_lossy()))
         })
-        .filter_map(|p| p.canonicalize().ok())
+        .filter_map(|p| p.canonicalize().ok().map(crate::fs::strip_verbatim_prefix))
         .collect();
 
     Ok(GlobExpansion { base_path, files })

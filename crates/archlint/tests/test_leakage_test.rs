@@ -11,7 +11,7 @@ fn test_leakage_detected() {
     let detector = TestLeakageDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect leakage");
+    assert_ne!(smells.len(), 0, "Expected to detect leakage");
     assert_eq!(smells.len(), 1);
 
     let smell = &smells[0];
@@ -28,7 +28,7 @@ fn test_leakage_mock_import() {
     let detector = TestLeakageDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(!smells.is_empty(), "Expected to detect leakage from mock");
+    assert_ne!(smells.len(), 0, "Expected to detect leakage from mock");
     assert_eq!(smells.len(), 1);
 
     let smell = &smells[0];
@@ -45,7 +45,7 @@ fn test_no_leakage() {
     let detector = TestLeakageDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected no leakage to be detected");
+    assert_eq!(smells.len(), 0, "Expected no leakage to be detected");
 }
 
 #[test]
@@ -60,8 +60,9 @@ fn test_test_to_test_ok() {
     let detector = TestLeakageDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        smells.is_empty(),
+    assert_eq!(
+        smells.len(),
+        0,
         "Expected no leakage for test-to-test imports"
     );
 }

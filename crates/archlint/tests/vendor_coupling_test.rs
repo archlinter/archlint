@@ -10,8 +10,9 @@ fn test_axios_spread_detected() {
     let detector = VendorCouplingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect vendor coupling for axios"
     );
     assert!(smells.iter().any(|s| {
@@ -29,7 +30,7 @@ fn test_react_ignored() {
     let detector = VendorCouplingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected react to be ignored");
+    assert_eq!(smells.len(), 0, "Expected react to be ignored");
 }
 
 #[test]
@@ -38,5 +39,5 @@ fn test_wrapped_package_ok() {
     let detector = VendorCouplingDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(smells.is_empty(), "Expected wrapped axios to be ok");
+    assert_eq!(smells.len(), 0, "Expected wrapped axios to be ok");
 }

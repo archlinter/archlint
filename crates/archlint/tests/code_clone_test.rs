@@ -20,8 +20,9 @@ fn test_code_clones_detected_exact() {
     let detector = CodeCloneDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect code clones, got {smells:?}"
     );
 }
@@ -42,8 +43,9 @@ fn test_code_clones_in_exported_class() {
     let detector = CodeCloneDetector;
     let smells = detector.detect(&ctx);
 
-    assert!(
-        !smells.is_empty(),
+    assert_ne!(
+        smells.len(),
+        0,
         "Expected to detect code clones in exported class, got {smells:?}"
     );
 }
