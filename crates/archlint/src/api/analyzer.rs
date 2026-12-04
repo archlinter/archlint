@@ -245,6 +245,15 @@ impl Analyzer {
         overlays: Option<HashMap<PathBuf, String>>,
     ) -> Result<IncrementalResult> {
         let start = Instant::now();
+
+        // State keys use the scanner's canonical path form; normalize caller
+        // input so lookups match on every platform (verbatim `\\?\` on Windows).
+        let changed: Vec<PathBuf> = changed.iter().map(|p| crate::fs::canonicalize(p)).collect();
+        let overlays = overlays.map(|ovl| {
+            ovl.into_iter()
+                .map(|(k, v)| (crate::fs::canonicalize(&k), v))
+                .collect()
+        });
         let use_overlays = overlays.is_some();
 
         // Check if config changed - requires full rescan
@@ -312,6 +321,7 @@ impl Analyzer {
     /// dependency graph and symbol caches are up-to-date.
     pub fn invalidate(&mut self, files: &[PathBuf]) {
         for file in files {
+            let file = &crate::fs::canonicalize(file);
             self.state.graph_mut().remove_file(file);
             self.state.file_symbols_mut().remove(file);
             self.state.file_metrics_mut().remove(file);
@@ -342,7 +352,11 @@ impl Analyzer {
     /// transitively depend on the changed files.
     #[must_use]
     pub fn get_affected_files(&self, changed: &[PathBuf]) -> Vec<PathBuf> {
-        self.state.get_affected_files(changed).into_iter().collect()
+        let changed: Vec<PathBuf> = changed.iter().map(|p| crate::fs::canonicalize(p)).collect();
+        self.state
+            .get_affected_files(&changed)
+            .into_iter()
+            .collect()
     }
 
     /// Get statistics about the current internal state of the analyzer.

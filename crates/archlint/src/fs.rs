@@ -18,8 +18,11 @@ pub fn canonicalize(path: &Path) -> PathBuf {
     }
 }
 
-/// Converts a verbatim Windows path (`\\?\C:\dir`, `\\?\UNC\server\share`)
-/// into its plain equivalent. No-op for non-verbatim paths and other platforms.
+/// Converts a verbatim Windows path into its plain equivalent.
+///
+/// Verbatim paths that are neither drive paths nor UNC paths
+/// (e.g. `\\?\Volume{GUID}\dir`) are returned unchanged, since stripping
+/// their prefix would turn them into invalid relative paths.
 #[must_use]
 pub fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
     let Some(text) = path.to_str() else {
@@ -29,10 +32,21 @@ pub fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
     if let Some(unc) = text.strip_prefix(r"\\?\UNC\") {
         return PathBuf::from(format!(r"\\{unc}"));
     }
-    if let Some(drive) = text.strip_prefix(r"\\?\") {
-        return PathBuf::from(drive);
+
+    let Some(rest) = text.strip_prefix(r"\\?\") else {
+        return path;
+    };
+
+    let mut chars = rest.chars();
+    let is_drive_path = chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && chars.next() == Some(':')
+        && chars.next() == Some('\\');
+
+    if is_drive_path {
+        PathBuf::from(rest)
+    } else {
+        path
     }
-    path
 }
 
 #[cfg(test)]
@@ -55,6 +69,12 @@ mod tests {
             strip_verbatim_prefix(verbatim),
             PathBuf::from(r"\\server\share\src\a.ts")
         );
+    }
+
+    #[test]
+    fn test_volume_guid_path_unchanged() {
+        let verbatim = PathBuf::from(r"\\?\Volume{0e8c1f11-1234-5678-9abc-def012345678}\src\a.ts");
+        assert_eq!(strip_verbatim_prefix(verbatim.clone()), verbatim);
     }
 
     #[test]
