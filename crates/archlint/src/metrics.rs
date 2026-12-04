@@ -122,6 +122,7 @@ impl GitChurn {
             if let Some(wd) = workdir {
                 let full_path = wd.join(path);
                 if let Ok(canonical_path) = full_path.canonicalize() {
+                    let canonical_path = crate::fs::strip_verbatim_prefix(canonical_path);
                     if let Some(count) = churn_map.get_mut(&canonical_path) {
                         *count += 1;
                     }

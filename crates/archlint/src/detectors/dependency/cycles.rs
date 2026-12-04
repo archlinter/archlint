@@ -330,7 +330,7 @@ impl CycleDetector {
     }
 
     fn is_test_file(path: &Path) -> bool {
-        let s = path.to_string_lossy().to_lowercase();
+        let s = path.to_string_lossy().replace('\\', "/").to_lowercase();
         s.contains("/test/")
             || s.contains("/tests/")
             || s.contains("/__tests__/")

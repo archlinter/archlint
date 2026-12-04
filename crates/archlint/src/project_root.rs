@@ -10,7 +10,7 @@ pub fn detect_project_root(target: &Path) -> PathBuf {
         target
     };
 
-    let start = start.canonicalize().unwrap_or_else(|_| start.to_path_buf());
+    let start = crate::fs::canonicalize(start);
     let mut current = Some(start.as_path());
 
     while let Some(dir) = current {

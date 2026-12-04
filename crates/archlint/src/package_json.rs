@@ -142,7 +142,7 @@ impl PackageJsonParser {
         for cand in candidates {
             if let Ok(canonical) = cand.canonicalize() {
                 if canonical.is_file() {
-                    entry_points.insert(canonical);
+                    entry_points.insert(crate::fs::strip_verbatim_prefix(canonical));
                 }
             }
         }

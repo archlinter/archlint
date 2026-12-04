@@ -16,7 +16,7 @@ pub struct SnapshotGenerator {
 impl SnapshotGenerator {
     #[must_use]
     pub fn new(project_root: PathBuf) -> Self {
-        let project_root = project_root.canonicalize().unwrap_or(project_root);
+        let project_root = crate::fs::canonicalize(&project_root);
         Self {
             project_root,
             include_commit: true,

@@ -131,6 +131,7 @@ impl GitHistoryCache {
         for file_path_str in commit_data.files_changed {
             let full_path = workdir.join(file_path_str);
             if let Ok(canonical_path) = full_path.canonicalize() {
+                let canonical_path = crate::fs::strip_verbatim_prefix(canonical_path);
                 if let Some(count) = churn_map.get_mut(&canonical_path) {
                     *count += 1;
                 }

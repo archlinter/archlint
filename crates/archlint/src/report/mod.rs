@@ -532,7 +532,7 @@ impl AnalysisReport {
 
     fn get_canonical_scan_root(scan_root: Option<&Path>) -> Option<PathBuf> {
         scan_root.and_then(|p| {
-            let canonical = p.canonicalize().ok()?;
+            let canonical = crate::fs::strip_verbatim_prefix(p.canonicalize().ok()?);
             if canonical.is_file() {
                 canonical.parent().map(std::path::Path::to_path_buf)
             } else {
