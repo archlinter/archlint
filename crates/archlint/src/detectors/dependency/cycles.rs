@@ -146,13 +146,13 @@ impl CycleDetector {
     }
 
     #[must_use]
-    pub fn detect_graph(graph: &DependencyGraph) -> Vec<ArchSmell> {
+    pub fn detect_graph(graph: &DependencyGraph, project_root: &Path) -> Vec<ArchSmell> {
         let sccs = tarjan_scc(graph.graph());
 
         let cycle_sccs: Vec<_> = sccs
             .into_iter()
             .filter(|scc| scc.len() > 1)
-            .filter(|scc| !Self::is_false_positive_scc(graph, scc))
+            .filter(|scc| !Self::is_false_positive_scc(graph, project_root, scc))
             .collect();
 
         cycle_sccs
@@ -319,34 +319,42 @@ impl CycleDetector {
             .collect()
     }
 
-    fn is_false_positive_scc(graph: &DependencyGraph, scc: &[NodeIndex]) -> bool {
+    fn is_false_positive_scc(
+        graph: &DependencyGraph,
+        project_root: &Path,
+        scc: &[NodeIndex],
+    ) -> bool {
         scc.iter().any(|&node| {
             if let Some(path) = graph.get_file_path(node) {
-                Self::is_test_file(path)
+                Self::is_test_file(project_root, path)
             } else {
                 false
             }
         })
     }
 
-    fn is_test_file(path: &Path) -> bool {
-        // Windows paths use `\` as the separator; POSIX paths may contain a
-        // literal backslash inside a file name, so only normalize on Windows.
-        let s = if cfg!(windows) {
-            path.to_string_lossy().replace('\\', "/")
-        } else {
-            path.to_string_lossy().into_owned()
-        };
-        let s = s.to_lowercase();
-        s.contains("/test/")
-            || s.contains("/tests/")
-            || s.contains("/__tests__/")
-            || s.contains("/__fixtures__/")
-            || s.contains("/__mocks__/")
-            || s.contains(".test.")
-            || s.contains(".spec.")
-            || s.contains(".fixture.")
-            || s.contains(".mock.")
+    /// A file counts as test code when a directory below the project root is a
+    /// test directory, or the file name carries a test marker.
+    ///
+    /// Matching against components of the root-relative path — not substrings
+    /// of the absolute path — keeps projects that live under their own
+    /// `tests/` directory, and unrelated directories such as `contest/`, out
+    /// of the filter. Paths outside the project root (possible when scanning a
+    /// subdirectory of it) fall back to the absolute path.
+    fn is_test_file(project_root: &Path, path: &Path) -> bool {
+        const TEST_DIRECTORIES: [&str; 5] =
+            ["test", "tests", "__tests__", "__fixtures__", "__mocks__"];
+        const TEST_FILE_MARKERS: [&str; 4] = [".test.", ".spec.", ".fixture.", ".mock."];
+
+        let relative = path.strip_prefix(project_root).unwrap_or(path);
+
+        relative.components().any(|component| {
+            let name = component.as_os_str().to_string_lossy().to_lowercase();
+            TEST_DIRECTORIES.contains(&name.as_str())
+        }) || relative.file_name().is_some_and(|name| {
+            let name = name.to_string_lossy().to_lowercase();
+            TEST_FILE_MARKERS.iter().any(|marker| name.contains(marker))
+        })
     }
 }
 
@@ -427,7 +435,7 @@ impl Detector for CycleDetector {
         let cycle_sccs: Vec<_> = sccs
             .into_iter()
             .filter(|scc| scc.len() > 1)
-            .filter(|scc| !Self::is_false_positive_scc(ctx.graph.as_ref(), scc))
+            .filter(|scc| !Self::is_false_positive_scc(ctx.graph.as_ref(), &ctx.project_path, scc))
             .filter(|scc| {
                 !scc.iter().any(|&node| {
                     if let Some(path) = ctx.graph.get_file_path(node) {
@@ -458,5 +466,69 @@ impl Detector for CycleDetector {
                 smell
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_test(project_root: &str, path: &str) -> bool {
+        CycleDetector::is_test_file(Path::new(project_root), Path::new(path))
+    }
+
+    #[test]
+    fn test_directories_below_root_are_test_files() {
+        assert!(is_test("/proj", "/proj/tests/a.ts"));
+        assert!(is_test("/proj", "/proj/test/a.ts"));
+        assert!(is_test("/proj", "/proj/src/__tests__/a.ts"));
+        assert!(is_test("/proj", "/proj/src/__fixtures__/a.ts"));
+        assert!(is_test("/proj", "/proj/src/__mocks__/a.ts"));
+        // Nested below root, in any subdirectory.
+        assert!(is_test("/proj", "/proj/packages/app/tests/a.ts"));
+    }
+
+    #[test]
+    fn test_file_name_markers() {
+        assert!(is_test("/proj", "/proj/src/a.test.ts"));
+        assert!(is_test("/proj", "/proj/src/a.spec.tsx"));
+        assert!(is_test("/proj", "/proj/src/a.fixture.ts"));
+        assert!(is_test("/proj", "/proj/src/a.mock.ts"));
+    }
+
+    #[test]
+    fn test_production_files_are_not_test_files() {
+        assert!(!is_test("/proj", "/proj/src/a.ts"));
+        assert!(!is_test("/proj", "/proj/src/domain/order.ts"));
+    }
+
+    #[test]
+    fn test_project_living_under_a_tests_directory_is_not_test_code() {
+        // The project root itself sits inside a `tests/` directory; paths
+        // below the root must not inherit its test-directory prefix.
+        assert!(!is_test(
+            "/home/user/work/tests/my-app",
+            "/home/user/work/tests/my-app/src/a.ts"
+        ));
+    }
+
+    #[test]
+    fn test_unrelated_directories_with_test_substrings() {
+        // `contest/` contains the substring `test` but is not a test directory.
+        assert!(!is_test("/proj", "/proj/src/contest/a.ts"));
+        assert!(!is_test("/proj", "/proj/src/latest/a.ts"));
+    }
+
+    #[test]
+    fn test_paths_outside_project_root_fall_back_to_absolute() {
+        // Files outside the scanned project root keep the conservative check.
+        assert!(is_test("/proj", "/shared/tests/a.ts"));
+        assert!(is_test("/proj", "/tmp/a.test.ts"));
+        assert!(!is_test("/proj", "/shared/src/a.ts"));
+    }
+
+    #[test]
+    fn test_case_insensitive_directory_match() {
+        assert!(is_test("/proj", "/proj/Tests/a.ts"));
     }
 }
