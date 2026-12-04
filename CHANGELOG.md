@@ -1,3 +1,13 @@
+## [0.18.0](https://github.com/archlinter/archlint/compare/v0.17.1...v0.18.0) (2026-12-04)
+
+### Features
+
+- **report:** add JUnit XML output format ([#42](https://github.com/archlinter/archlint/issues/42)) ([e5e76b7](https://github.com/archlinter/archlint/commit/e5e76b774f5870094a3583bd43023620d68be8ba))
+
+### Bug Fixes
+
+- **detectors:** match test directories relative to the project root ([#45](https://github.com/archlinter/archlint/issues/45)) ([f783be3](https://github.com/archlinter/archlint/commit/f783be38f1e977884f9a3c45a730242627e7bb81)), closes [#44](https://github.com/archlinter/archlint/issues/44)
+
 ## [0.17.1](https://github.com/archlinter/archlint/compare/v0.17.0...v0.17.1) (2026-08-03)
 
 ### Bug Fixes
